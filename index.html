@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flauta Master - Treino de Digitação</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+<style>
+:root{
+    --primary:#4f46e5;
+    --primary-dark:#3730a3;
+    --bg:#f5f8fc;
+    --text:#263238;
+}
+
+body{
+    background:linear-gradient(180deg,#eef5ff 0%,#f8fbff 50%,#fff 100%);
+    min-height:100vh;
+    font-family:Arial,Helvetica,sans-serif;
+    color:var(--text);
+}
+
+.app-header{
+    background:#fff;
+    border-bottom:1px solid #e7edf3;
+    box-shadow:0 3px 15px rgba(0,0,0,.05);
+}
+
+.logo{
+    width:45px;height:45px;border-radius:12px;
+    background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;
+}
+
+.game-card{
+    background:#fff;
+    border:1px solid #e8edf3;
+    border-radius:22px;
+    box-shadow:0 12px 35px rgba(31,55,80,.08);
+}
+
+.score-box{
+    text-align:center;
+    padding:10px 20px;
+    border-radius:15px;
+    background:#f4f7fb;
+}
+
+.score-number{
+    font-size:30px;
+    font-weight:800;
+    color:var(--primary);
+}
+
+.score-label{
+    font-size:12px;
+    color:#78909c;
+    text-transform:uppercase;
+    font-weight:bold;
+}
+
+.level-badge{
+    background:#eef2ff;
+    color:#4338ca;
+    padding:8px 15px;
+    border-radius:50px;
+    font-weight:bold;
+    font-size:13px;
+}
+
+.challenge-area{
+    text-align:center;
+    padding:28px 20px;
+}
+
+.challenge-title{
+    font-size:15px;
+    color:#78909c;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    font-weight:bold;
+}
+
+.challenge-subtitle{
+    color:#546e7a;
+}
+
+.notes-container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:16px;
+    margin:30px 0;
+    flex-wrap:wrap;
+}
+
+.note-card{
+    width:105px;
+    min-height:145px;
+    padding:14px 10px;
+    border-radius:20px;
+    background:linear-gradient(145deg,#eef2ff,#fff);
+    border:2px solid #c7d2fe;
+    box-shadow:0 8px 20px rgba(79,70,229,.12);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+}
+
+.note-order{
+    font-size:11px;
+    color:#78909c;
+    margin-top:8px;
+    font-weight:bold;
+}
+
+/* Desenho da digitação */
+.fingering{
+    width:34px;
+    height:78px;
+    position:relative;
+    margin:2px auto;
+}
+
+.recorder-body{
+    position:absolute;
+    left:7px;
+    top:0;
+    width:20px;
+    height:72px;
+    border:2px solid #475569;
+    border-radius:7px 7px 5px 5px;
+    background:linear-gradient(90deg,#fff7d6,#ead9a6,#fff7d6);
+}
+
+.thumb-hole{
+    position:absolute;
+    top:4px;
+    right:-9px;
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    border:2px solid #334155;
+    background:#fff;
+    z-index:2;
+}
+
+.hole{
+    position:absolute;
+    left:5px;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    border:2px solid #334155;
+    background:#fff;
+    z-index:2;
+}
+
+.hole.closed{
+    background:#1e293b;
+}
+
+.h1{top:15px}.h2{top:25px}.h3{top:35px}
+.h4{top:45px}.h5{top:55px}.h6{top:65px}
+
+.answer-area{
+    background:#f8fafc;
+    border:1px solid #e8edf3;
+    border-radius:18px;
+    padding:20px;
+}
+
+.answer-buttons{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:10px;
+}
+
+.note-btn{
+    min-height:58px;
+    border:2px solid #e2e8f0;
+    background:#fff;
+    border-radius:14px;
+    color:#334155;
+    font-weight:800;
+    transition:.18s;
+}
+
+.note-btn:hover{
+    transform:translateY(-2px);
+    border-color:#a5b4fc;
+    background:#f5f3ff;
+}
+
+.note-btn.selected{
+    background:var(--primary);
+    border-color:var(--primary);
+    color:#fff;
+    box-shadow:0 6px 16px rgba(79,70,229,.25);
+}
+
+.note-btn small{
+    display:block;
+    font-weight:normal;
+    font-size:10px;
+    margin-top:2px;
+}
+
+.btn-main{
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    border-radius:13px;
+    padding:14px 28px;
+    font-weight:bold;
+}
+
+.btn-main:hover{
+    background:var(--primary-dark);
+    color:#fff;
+}
+
+.btn-secondary-custom{
+    border:2px solid #e5e7eb;
+    border-radius:13px;
+    padding:12px 20px;
+    background:#fff;
+    font-weight:600;
+}
+
+.feedback{
+    min-height:55px;
+    margin-top:18px;
+    padding:15px;
+    border-radius:14px;
+    display:none;
+    font-weight:600;
+}
+
+.feedback.success{
+    display:block;
+    background:#ecfdf5;
+    color:#047857;
+    border:1px solid #a7f3d0;
+}
+
+.feedback.error{
+    display:block;
+    background:#fff7ed;
+    color:#c2410c;
+    border:1px solid #fed7aa;
+}
+
+.progress{
+    height:9px;
+    border-radius:20px;
+    background:#e9eef5;
+}
+
+.progress-bar{
+    background:linear-gradient(90deg,#6366f1,#8b5cf6);
+    border-radius:20px;
+}
+
+.motivation{
+    text-align:center;
+    color:#64748b;
+    font-size:14px;
+}
+
+.streak{
+    color:#ea580c;
+    font-weight:bold;
+}
+
+
+.autonomy-panel{
+    background:#f5f7ff;
+    border:1px solid #dbe3ff;
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:24px;
+    text-align:left;
+}
+.autonomy-panel .form-label{font-weight:700;color:#334155;font-size:13px}
+.autonomy-panel .form-select{border-radius:12px;border-color:#cbd5e1;padding:11px}
+.autonomy-hint{font-size:13px;color:#64748b}
+.explore-note{cursor:pointer;transition:.18s}
+.explore-note:hover{transform:translateY(-2px);border-color:#818cf8}
+.choice-status{background:#eef2ff;border-radius:12px;padding:12px;color:#3730a3;font-size:14px}
+@media(max-width:576px){
+    .answer-buttons{
+        grid-template-columns:repeat(4,1fr);
+    }
+
+    .note-card{
+        width:88px;
+    }
+
+    .score-box{
+        padding:8px 12px;
+    }
+
+    .level-badge{
+        display:none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header class="app-header py-3">
+<div class="container">
+<div class="d-flex align-items-center justify-content-between">
+
+    <div class="d-flex align-items-center gap-3">
+        <div class="logo">
+            <i class="bi bi-music-note-beamed"></i>
+        </div>
+
+        <div>
+            <h5 class="mb-0 fw-bold">Curso de flauta doce</h5>
+            <small class="text-muted">Treine • Toque • Evolua</small>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <span class="level-badge">
+            <i class="bi bi-star-fill"></i>
+            Nível <span id="level">1</span>
+        </span>
+
+        <div class="score-box">
+            <div class="score-number" id="score">0</div>
+            <div class="score-label">Pontos</div>
+        </div>
+    </div>
+
+</div>
+</div>
+</header>
+
+
+<main class="container py-4 py-md-5">
+<div class="row justify-content-center">
+<div class="col-lg-9">
+
+<div class="game-card p-3 p-md-5">
+
+<section class="autonomy-panel" aria-labelledby="autonomyTitle">
+    <div class="d-flex align-items-start gap-2 mb-3">
+        <div class="logo" style="width:38px;height:38px;font-size:18px;flex-shrink:0"><i class="bi bi-person-check"></i></div>
+        <div>
+            <h5 id="autonomyTitle" class="fw-bold mb-1">Você escolhe como aprender</h5>
+            <div class="autonomy-hint">Personalize sua prática. Você pode mudar suas escolhas quando quiser.</div>
+        </div>
+    </div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label for="challengeLength" class="form-label">Quantidade de notas</label>
+            <select id="challengeLength" class="form-select">
+                <option value="2">2 notas · mais fácil</option>
+                <option value="3" selected>3 notas · intermediário</option>
+                <option value="4">4 notas · mais desafio</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="learningMode" class="form-label">Como deseja aprender?</label>
+            <select id="learningMode" class="form-select">
+                <option value="practice" selected>Praticar sequências</option>
+                <option value="explore">Explorar as notas</option>
+                <option value="challenge">Desafio surpresa</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="learningPace" class="form-label">Ritmo da atividade</label>
+            <select id="learningPace" class="form-select">
+                <option value="manual" selected>Eu decido quando avançar</option>
+                <option value="automatic">Avançar automaticamente</option>
+            </select>
+        </div>
+    </div>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+        <div id="choiceStatus" class="choice-status flex-grow-1">Sua prática: 3 notas, sequências e avanço no seu ritmo.</div>
+        <button class="btn btn-main" type="button" onclick="applyLearningChoices()"><i class="bi bi-check2 me-1"></i> Aplicar minhas escolhas</button>
+    </div>
+</section>
+
+<div id="explorationPanel" class="answer-area mb-4" style="display:none">
+    <h5 class="fw-bold">Explore as notas livremente</h5>
+    <p class="text-muted small">Escolha uma nota para observar a digitação. Experimente posicionar os dedos na flauta e descobrir os sons.</p>
+    <div id="exploreButtons" class="answer-buttons"></div>
+    <div id="exploreDisplay" class="mt-3 text-center text-muted">Selecione uma nota para começar sua exploração.</div>
+</div>
+
+<section class="challenge-area">
+
+    <div class="challenge-title">Seu desafio</div>
+
+    <h2 class="fw-bold mt-2">
+        <span id="challengeHeading">Toque a sequência de 3 notas</span>
+    </h2>
+
+    <p class="challenge-subtitle">
+        Observe a digitação, toque as notas na flauta e escolha a sequência correta.
+    </p>
+
+
+    <!-- DESENHOS DAS DIGITAÇÕES -->
+    <div id="notesContainer" class="notes-container"></div>
+
+
+    <!-- PROGRESSO -->
+    <div class="text-start mt-4">
+
+        <div class="d-flex justify-content-between mb-2">
+            <small class="text-muted">Progresso</small>
+
+            <small class="fw-bold">
+                <span id="progressText">0</span>/10
+            </small>
+        </div>
+
+        <div class="progress">
+            <div id="progressBar"
+                 class="progress-bar"
+                 style="width:0%">
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ESCOLHA DAS NOTAS -->
+    <div class="answer-area mt-4">
+
+        <div class="fw-bold mb-3">
+            Qual é a sequência?
+        </div>
+
+        <div id="answerButtons" class="answer-buttons"></div>
+
+        <div class="text-muted small mt-3">
+            Clique nas notas na mesma ordem em que você tocou.
+        </div>
+
+    </div>
+
+
+    <!-- BOTÕES -->
+    <div class="d-flex flex-column flex-sm-row justify-content-center gap-3 mt-4">
+
+        <button class="btn btn-main"
+                onclick="checkAnswer()">
+
+            <i class="bi bi-check-circle me-2"></i>
+            Conferir resposta
+
+        </button>
+
+        <button class="btn btn-secondary-custom"
+                onclick="newChallenge()">
+
+            <i class="bi bi-shuffle me-2"></i>
+            Novo desafio
+
+        </button>
+
+        <button id="nextChallengeBtn" class="btn btn-secondary-custom" style="display:none" onclick="newChallenge()">
+            <i class="bi bi-arrow-right-circle me-2"></i> Próximo desafio
+        </button>
+
+    </div>
+
+
+    <div id="feedback" class="feedback"></div>
+
+</section>
+
+
+<div class="motivation mt-3">
+
+    <div id="motivationMessage">
+        🎵 Você consegue! Observe a digitação e toque com calma.
+    </div>
+
+    <div class="mt-2">
+        🔥 Sequência atual:
+        <span class="streak" id="streak">0</span>
+    </div>
+
+</div>
+
+</div>
+
+
+<div class="text-center mt-4">
+
+    <small class="text-muted">
+        Você não precisa decorar a resposta.
+        <strong>Observe, toque, escolha e evolua.</strong>
+    </small>
+
+</div>
+
+</div>
+</div>
+</main>
+
+
+<footer class="text-center pb-4 text-muted small">
+Curso Flauta Doce • Treino de flauta doce barroca
+</footer>
+
+
+<script>
+
+/*
+DIGITAÇÕES BASEADAS NO PADRÃO DE FLAUTA DOCE BARROCA
+USADO NO MATERIAL FORNECIDO.
+
+Cada array representa:
+[ polegar, furo 1, furo 2, furo 3, furo 4, furo 5, furo 6 ]
+
+true  = fechado
+false = aberto
+
+O furo do polegar aparece separado no desenho.
+*/
+
+const noteData = {
+
+    "Dó": {
+        octave: "Médio",
+        fingering: [true,true,true,true,true,true,true]
+    },
+
+    "Ré": {
+        octave: "Médio",
+        fingering: [true,true,true,true,true,true,false]
+    },
+
+    "Mi": {
+        octave: "Médio",
+        fingering: [true,true,true,true,true,false,false]
+    },
+
+    "Fá": {
+        octave: "Médio",
+        fingering: [true,true,true,true,false,false,false]
+    },
+
+    "Sol": {
+        octave: "Médio",
+        fingering: [true,true,true,false,false,false,false]
+    },
+
+    "Lá": {
+        octave: "Médio",
+        fingering: [true,true,false,false,false,false,false]
+    },
+
+    "Si": {
+        octave: "Médio",
+        fingering: [true,false,false,false,false,false,false]
+    },
+
+    "Dó agudo": {
+        octave: "Agudo",
+        fingering: [false,true,false,false,false,false,false]
+    }
+
+};
+
+
+const notes = [
+    "Dó",
+    "Ré",
+    "Mi",
+    "Fá",
+    "Sol",
+    "Lá",
+    "Si"
+];
+
+
+let currentSequence = [];
+let selectedSequence = [];
+
+let score = 0;
+let streak = 0;
+let level = 1;
+let progress = 0;
+let challengeLength = 3;
+let learningMode = "practice";
+let learningPace = "manual";
+let waitingForNext = false;
+
+
+/* =========================
+   CRIAR DESENHO
+========================= */
+
+function createFingering(note){
+
+    const data = noteData[note];
+
+    const holes = data.fingering;
+
+    return `
+
+        <div class="fingering">
+
+            <div class="recorder-body"></div>
+
+            <div class="thumb-hole ${holes[0] ? "closed" : ""}"></div>
+
+            <div class="hole h1 ${holes[1] ? "closed" : ""}"></div>
+            <div class="hole h2 ${holes[2] ? "closed" : ""}"></div>
+            <div class="hole h3 ${holes[3] ? "closed" : ""}"></div>
+            <div class="hole h4 ${holes[4] ? "closed" : ""}"></div>
+            <div class="hole h5 ${holes[5] ? "closed" : ""}"></div>
+            <div class="hole h6 ${holes[6] ? "closed" : ""}"></div>
+
+        </div>
+    `;
+}
+
+
+/* =========================
+   NOVO DESAFIO
+========================= */
+
+function newChallenge(){
+
+    waitingForNext = false;
+    const nextButton = document.getElementById("nextChallengeBtn");
+    if(nextButton) nextButton.style.display = "none";
+    currentSequence = [];
+
+    selectedSequence = [];
+
+    for(let i = 0; i < challengeLength; i++){
+
+        const randomNote =
+            notes[Math.floor(Math.random() * notes.length)];
+
+        currentSequence.push(randomNote);
+
+    }
+
+    renderChallenge();
+
+    renderAnswerButtons();
+
+    hideFeedback();
+
+}
+
+
+/* =========================
+   MOSTRAR DESAFIO
+========================= */
+
+function renderChallenge(){
+
+    const container =
+        document.getElementById("notesContainer");
+
+    container.innerHTML = "";
+
+    currentSequence.forEach((note,index)=>{
+
+        const card =
+            document.createElement("div");
+
+        card.className = "note-card";
+
+        card.innerHTML = `
+
+            ${createFingering(note)}
+
+            <div class="note-order">
+                Nota ${index + 1}
+            </div>
+
+        `;
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+/* =========================
+   BOTÕES DE RESPOSTA
+========================= */
+
+function renderAnswerButtons(){
+
+    const container =
+        document.getElementById("answerButtons");
+
+    container.innerHTML = "";
+
+    notes.forEach(note=>{
+
+        const button =
+            document.createElement("button");
+
+        button.className = "note-btn";
+
+        button.innerHTML = `
+
+            ${note}
+
+            <small>
+                ${noteData[note].octave}
+            </small>
+
+        `;
+
+        button.onclick = () => selectNote(note,button);
+
+        container.appendChild(button);
+
+    });
+
+}
+
+
+/* =========================
+   SELECIONAR NOTA
+========================= */
+
+function selectNote(note,button){
+
+    if(selectedSequence.length >= challengeLength){
+
+        return;
+
+    }
+
+    selectedSequence.push(note);
+
+    button.classList.add("selected");
+
+    button.disabled = true;
+
+    updateSelectedButtons();
+
+}
+
+
+/* =========================
+   ATUALIZAR SELEÇÃO
+========================= */
+
+function updateSelectedButtons(){
+
+    const buttons =
+        document.querySelectorAll(".note-btn");
+
+    buttons.forEach(button=>{
+
+        const note =
+            button.textContent.trim().split("\n")[0].trim();
+
+        if(selectedSequence.includes(note)){
+
+            button.classList.add("selected");
+
+        }
+
+    });
+
+}
+
+
+/* =========================
+   CONFERIR
+========================= */
+
+function checkAnswer(){
+
+    if(selectedSequence.length !== challengeLength){
+
+        showFeedback(
+            `Escolha as ${challengeLength} notas antes de conferir.`,
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    const correct =
+        selectedSequence.every((note,index)=>{
+
+            return note === currentSequence[index];
+
+        });
+
+
+    if(correct){
+
+        score++;
+        streak++;
+        progress++;
+
+        updateInterface();
+
+        showFeedback(
+            getSuccessMessage(),
+            "success"
+        );
+
+
+        if(progress >= 10){
+
+            level++;
+            progress = 0;
+
+            updateInterface();
+
+            showFeedback(
+                `🏆 Parabéns! Você avançou para o nível ${level}!`,
+                "success"
+            );
+
+        }
+
+
+        if(learningPace === "automatic"){
+            setTimeout(()=>{ newChallenge(); },1200);
+        } else {
+            waitingForNext = true;
+            showFeedback(getSuccessMessage() + " Quando quiser, escolha ‘Próximo desafio’.", "success");
+            document.getElementById("nextChallengeBtn").style.display = "inline-block";
+        }
+
+    }
+
+    else{
+
+        streak = 0;
+
+        updateInterface();
+
+        showFeedback(
+            `Quase! Observe novamente. A sequência era ${currentSequence.join(" → ")}.`,
+            "error"
+        );
+
+        selectedSequence = [];
+
+        document
+            .querySelectorAll(".note-btn")
+            .forEach(button=>{
+                button.classList.remove("selected");
+                button.disabled = false;
+            });
+
+    }
+
+}
+
+
+/* =========================
+   FEEDBACK
+========================= */
+
+function getSuccessMessage(){
+
+    const messages = [
+
+        "🎉 Excelente! Você identificou a sequência!",
+
+        "🔥 Muito bem! Sua leitura da digitação está melhorando!",
+
+        "👏 Perfeito! Mais um ponto para você!",
+
+        "🎵 Mandou bem! Continue praticando!",
+
+        "⭐ Acerto! Você está desenvolvendo sua habilidade!"
+
+    ];
+
+    return messages[
+        Math.floor(Math.random() * messages.length)
+    ];
+
+}
+
+
+function showFeedback(message,type){
+
+    const feedback =
+        document.getElementById("feedback");
+
+    feedback.textContent = message;
+
+    feedback.className =
+        "feedback " + type;
+
+}
+
+
+function hideFeedback(){
+
+    const feedback =
+        document.getElementById("feedback");
+
+    feedback.textContent = "";
+
+    feedback.className = "feedback";
+
+}
+
+
+/* =========================
+   INTERFACE
+========================= */
+
+function updateInterface(){
+
+    document.getElementById("score")
+        .textContent = score;
+
+    document.getElementById("streak")
+        .textContent = streak;
+
+    document.getElementById("level")
+        .textContent = level;
+
+    document.getElementById("progressText")
+        .textContent = progress;
+
+    document.getElementById("progressBar")
+        .style.width = (progress * 10) + "%";
+
+
+    const message =
+        document.getElementById("motivationMessage");
+
+
+    if(streak >= 5){
+
+        message.textContent =
+            "🔥 Você está em ritmo excelente!";
+
+    }
+
+    else if(streak >= 3){
+
+        message.textContent =
+            "🚀 Muito bom! Você está dominando as digitações!";
+
+    }
+
+    else if(score > 0){
+
+        message.textContent =
+            "🎵 Continue praticando. Cada acerto conta!";
+
+    }
+
+    else{
+
+        message.textContent =
+            "🎵 Observe, toque e escolha com calma.";
+
+    }
+
+}
+
+
+function applyLearningChoices(){
+    challengeLength = Number(document.getElementById("challengeLength").value);
+    learningMode = document.getElementById("learningMode").value;
+    learningPace = document.getElementById("learningPace").value;
+    const labels = {practice:"Praticar sequências", explore:"Explorar as notas", challenge:"Desafio surpresa"};
+    document.getElementById("choiceStatus").textContent = `${challengeLength} notas · ${labels[learningMode]} · ${learningPace === "manual" ? "você controla o avanço" : "avanço automático"}.`;
+    document.getElementById("challengeHeading").textContent = learningMode === "challenge" ? `Desafio surpresa: ${challengeLength} notas` : `Toque a sequência de ${challengeLength} notas`;
+    document.getElementById("nextChallengeBtn").style.display = "none";
+    waitingForNext = false;
+    if(learningMode === "explore"){
+        document.getElementById("explorationPanel").style.display = "block";
+        document.querySelector(".challenge-area").style.display = "none";
+        renderExploreButtons();
+    } else {
+        document.getElementById("explorationPanel").style.display = "none";
+        document.querySelector(".challenge-area").style.display = "block";
+        newChallenge();
+    }
+}
+
+function renderExploreButtons(){
+    const container = document.getElementById("exploreButtons");
+    container.innerHTML = "";
+    notes.forEach(note=>{
+        const button = document.createElement("button");
+        button.className = "note-btn explore-note";
+        button.innerHTML = `${note}<small>${noteData[note].octave}</small>`;
+        button.onclick = ()=>{
+            document.querySelectorAll("#exploreButtons .note-btn").forEach(b=>b.classList.remove("selected"));
+            button.classList.add("selected");
+            document.getElementById("exploreDisplay").innerHTML = `<div class="d-flex flex-column align-items-center gap-2"><strong>Digitação de ${note}</strong>${createFingering(note)}<span class="small">Observe os furos fechados e experimente produzir essa nota.</span></div>`;
+        };
+        container.appendChild(button);
+    });
+}
+
+/* INICIAR */
+
+applyLearningChoices();
+
+</script>
+
+</body>
+</html>
